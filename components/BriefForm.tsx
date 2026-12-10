@@ -1,8 +1,17 @@
 "use client";
 
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { assetOptions, budgetOptions, goalOptions, sectionOptions } from "@/lib/brief";
 import { whatsappLink } from "@/lib/site";
+
+// ?type=coffee с первого экрана → подставляем бизнес в первый вопрос
+const typeLabels: Record<string, string> = {
+  coffee: "Кофейня",
+  salon: "Салон красоты",
+  denta: "Стоматология",
+  autoservice: "Автосервис",
+  stroi: "Строительная компания",
+};
 
 type Status = { kind: "idle" } | { kind: "sending" } | { kind: "done" } | { kind: "error"; text: string };
 
@@ -49,7 +58,7 @@ function Chips({
         {options.map((o) => (
           <label key={o} className="cursor-pointer">
             <input type={type} name={name} value={o} className="peer sr-only" />
-            <span className="block rounded-full border border-line bg-card px-4 py-2 text-[0.95rem] transition-colors select-none peer-checked:border-cobalt peer-checked:bg-cobalt peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-sun hover:border-ink/40">
+            <span className="block rounded-full border border-line bg-card px-4 py-2 text-[0.95rem] transition-colors select-none peer-checked:border-cobalt peer-checked:bg-cobalt peer-checked:text-night peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-cobalt hover:border-ink/40">
               {o}
             </span>
           </label>
@@ -63,7 +72,7 @@ function Group({ n, title, children }: { n: number; title: string; children: Rea
   return (
     <section className="grid gap-6 border-t border-ink pt-8 lg:grid-cols-12">
       <div className="lg:col-span-4">
-        <span className="text-4xl font-semibold tracking-[-0.04em] text-sun tabular-nums">{n}</span>
+        <span className="text-4xl font-semibold tracking-[-0.04em] text-cobalt tabular-nums">{n}</span>
         <h2 className="mt-2 text-xl font-semibold">{title}</h2>
       </div>
       <div className="space-y-7 lg:col-span-8">{children}</div>
@@ -73,6 +82,13 @@ function Group({ n, title, children }: { n: number; title: string; children: Rea
 
 export default function BriefForm() {
   const [status, setStatus] = useState<Status>({ kind: "idle" });
+  const businessRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    const type = new URLSearchParams(window.location.search).get("type");
+    const label = type && typeLabels[type];
+    if (label && businessRef.current && !businessRef.current.value) businessRef.current.value = `${label}. `;
+  }, []);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -116,7 +132,7 @@ export default function BriefForm() {
 
   if (status.kind === "done") {
     return (
-      <div className="rounded-3xl bg-card p-8 sm:p-12">
+      <div className="rounded-3xl border border-line bg-card p-8 sm:p-12">
         <p className="text-5xl">🙌</p>
         <h2 className="mt-5 text-3xl font-semibold tracking-[-0.02em] sm:text-4xl">Спасибо, бриф у меня</h2>
         <p className="mt-4 max-w-[52ch] text-lg leading-relaxed text-muted">
@@ -125,7 +141,7 @@ export default function BriefForm() {
         </p>
         <a
           href="/"
-          className="mt-8 inline-block rounded-full bg-cobalt px-6 py-3.5 font-semibold text-white transition-colors hover:bg-cobalt-deep"
+          className="mt-8 inline-block rounded-full bg-cobalt px-6 py-3.5 font-semibold text-night transition-colors hover:bg-cobalt-deep"
         >
           Вернуться на сайт
         </a>
@@ -137,7 +153,7 @@ export default function BriefForm() {
     <form onSubmit={onSubmit} className="space-y-14">
       <Group n={1} title="О вашем бизнесе">
         <Field label="Чем вы занимаетесь? *" hint="Название и пара предложений о том, что вы делаете">
-          <textarea name="business" required rows={3} maxLength={1000} className={inputCls} />
+          <textarea ref={businessRef} name="business" required rows={3} maxLength={1000} className={inputCls} />
         </Field>
         <Field label="В каком городе работаете?">
           <input name="city" maxLength={100} className={inputCls} placeholder="Например, Усть-Каменогорск" />
@@ -216,7 +232,7 @@ export default function BriefForm() {
           <button
             type="submit"
             disabled={status.kind === "sending"}
-            className="rounded-full bg-cobalt px-7 py-4 text-lg font-semibold text-white transition-colors hover:bg-cobalt-deep disabled:cursor-wait disabled:opacity-60"
+            className="rounded-full bg-cobalt px-7 py-4 text-lg font-semibold text-night transition-colors hover:bg-cobalt-deep disabled:cursor-wait disabled:opacity-60"
           >
             {status.kind === "sending" ? "Отправляю…" : "Отправить бриф"}
           </button>

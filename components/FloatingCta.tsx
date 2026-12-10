@@ -28,7 +28,7 @@ export default function FloatingCta() {
       rel="noopener noreferrer"
       aria-hidden={!show}
       tabIndex={show ? 0 : -1}
-      className={`fixed right-4 bottom-4 z-40 rounded-full bg-cobalt px-5 py-3.5 font-semibold text-white shadow-[0_16px_40px_-12px_rgba(31,51,214,0.7)] transition-[opacity,transform] duration-300 hover:bg-cobalt-deep motion-reduce:transition-none sm:right-6 sm:bottom-6 ${
+      className={`fixed right-4 bottom-4 z-40 rounded-full bg-cobalt px-5 py-3.5 font-semibold text-night shadow-[0_16px_40px_-12px_rgba(91,140,255,0.6)] transition-[opacity,transform] duration-300 hover:bg-cobalt-deep motion-reduce:transition-none sm:right-6 sm:bottom-6 ${
         show ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-4 opacity-0"
       }`}
     >
