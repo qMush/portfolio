@@ -1,13 +1,14 @@
 @import "tailwindcss";
 
 @theme {
-  --color-paper: #eef1f4;
+  --color-cobalt: #1f33d6;
+  --color-cobalt-deep: #1626ad;
+  --color-sun: #ffd23f;
+  --color-paper: #f4f5f7;
   --color-card: #ffffff;
-  --color-ink: #1d2330;
-  --color-muted: #5b6475;
-  --color-line: #d3d9e1;
-  --color-accent: #2e5bff;
-  --color-accent-ink: #1f45d6;
+  --color-ink: #11141b;
+  --color-muted: #5c6372;
+  --color-line: #d9dce3;
 
   --font-sans: "Onest Variable", system-ui, sans-serif;
 }
@@ -27,54 +28,63 @@ body {
   background: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-sans);
-  font-feature-settings: "ss01", "cv11";
   text-rendering: optimizeLegibility;
 }
 
 ::selection {
-  background: var(--color-accent);
-  color: #fff;
+  background: var(--color-sun);
+  color: var(--color-ink);
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-sun);
   outline-offset: 3px;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 
-/* Ссылки-бизнесы в заголовке */
-.biz {
-  text-decoration-line: underline;
-  text-decoration-thickness: 0.07em;
-  text-underline-offset: 0.12em;
-  text-decoration-color: var(--color-line);
-  transition: text-decoration-color 0.2s, color 0.2s;
+/* ── Телефон-рамка ── */
+.phone {
+  position: relative;
+  aspect-ratio: 390 / 844;
+  border-radius: 13.5% / 6.3%;
+  padding: 3.2%;
+  background: #0c0e13;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.14),
+    0 40px 70px -30px rgba(5, 10, 60, 0.75);
 }
-.biz:hover,
-.biz:focus-visible,
-.biz[data-active="true"] {
-  text-decoration-color: var(--color-accent);
-  color: var(--color-accent-ink);
+.phone__screen {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 11% / 5.1%;
+  background: #1b1e26;
+}
+.phone__screen video,
+.phone__screen img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* «Островок» камеры */
+.phone__screen::after {
+  content: "";
+  position: absolute;
+  top: 1.6%;
+  left: 50%;
+  width: 30%;
+  height: 3.4%;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: #0c0e13;
 }
 
-/* Превью сайта, которое следует за курсором */
-.peek {
-  position: fixed;
-  left: 0;
-  top: 0;
-  z-index: 40;
-  width: min(34vw, 480px);
-  pointer-events: none;
-  opacity: 0;
-  transform: translate3d(var(--x, 0), var(--y, 0), 0) scale(0.96) rotate(-2deg);
-  transition: opacity 0.18s ease, transform 0.18s ease;
+/* Горизонтальная лента телефонов на мобильных */
+.phones-scroll {
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
 }
-.peek[data-on="true"] {
-  opacity: 1;
-  transform: translate3d(var(--x, 0), var(--y, 0), 0) scale(1) rotate(-2deg);
-}
-@media (prefers-reduced-motion: reduce) {
-  .peek {
-    transition: opacity 0.1s linear;
-  }
+.phones-scroll::-webkit-scrollbar {
+  display: none;
 }

@@ -9,8 +9,8 @@ export default function Works() {
             Работы
           </h2>
           <p className="max-w-[52ch] leading-relaxed text-muted sm:col-span-7">
-            Это демо-проекты: так может выглядеть сайт вашего бизнеса. Каждый открывается по ссылке,
-            его можно полистать с телефона и нажать на кнопки.
+            Так может выглядеть сайт вашего бизнеса. Каждый работает по-настоящему: открывается по
+            ссылке, листается с телефона, кнопки записи и калькуляторы нажимаются.
           </p>
         </div>
       </div>
@@ -31,7 +31,7 @@ export default function Works() {
               <ul className="mt-6 space-y-2.5">
                 {w.features.map((f) => (
                   <li key={f} className="flex gap-3 text-[0.95rem] leading-snug">
-                    <span className="mt-[0.45em] size-1.5 shrink-0 rounded-full bg-accent" />
+                    <span className="mt-[0.45em] size-1.5 shrink-0 rounded-full bg-cobalt" />
                     {f}
                   </li>
                 ))}
@@ -40,7 +40,7 @@ export default function Works() {
                 href={w.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-8 inline-flex rounded-full border border-ink/15 px-5 py-3 font-medium transition-colors hover:border-accent hover:text-accent-ink"
+                className="mt-8 inline-flex rounded-full border border-ink/15 px-5 py-3 font-medium transition-colors hover:border-cobalt hover:text-cobalt"
               >
                 Открыть сайт
               </a>
@@ -64,7 +64,7 @@ export default function Works() {
                 className="w-[88%] rounded-lg border border-black/10 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.5)] transition-transform duration-300 group-hover:-translate-y-1 motion-reduce:transition-none"
               />
               <img
-                src={`/works/${w.slug}-mobile.webp`}
+                src={`/works/${w.slug}-phone.webp`}
                 alt={`Сайт «${w.name}» на телефоне`}
                 width={780}
                 height={1688}

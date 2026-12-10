@@ -12,14 +12,14 @@ export const metadata: Metadata = {
   openGraph: {
     title: `${site.name}: сайты для малого бизнеса`,
     description: "Посмотрите демо-сайты и напишите, что за бизнес у вас.",
-    images: ["/works/autoservice-desktop.webp"],
+    images: ["/works/denta-desktop.webp"],
     locale: "ru_RU",
     type: "website",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#eef1f4",
+  themeColor: "#1f33d6",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

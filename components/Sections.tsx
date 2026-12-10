@@ -30,7 +30,7 @@ export function Services() {
 const steps = [
   {
     title: "Вы пишете",
-    text: "Расскажите, что у вас за бизнес и что должен делать сайт. Можно голосовым.",
+    text: "Расскажите, что у вас за бизнес и что должен делать сайт: в WhatsApp, голосовым или через короткий бриф.",
   },
   {
     title: "Я предлагаю план и цену",
@@ -54,7 +54,7 @@ export function Process() {
         <ol className="mt-10 grid gap-8 sm:mt-14 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map((s, i) => (
             <li key={s.title}>
-              <span className="text-5xl font-semibold tracking-[-0.04em] text-accent tabular-nums">
+              <span className="text-5xl font-semibold tracking-[-0.04em] text-cobalt tabular-nums">
                 {i + 1}
               </span>
               <h3 className="mt-4 text-lg font-semibold">{s.title}</h3>
@@ -96,7 +96,7 @@ export function About() {
 
 export function Contact() {
   return (
-    <section id="contact" className="scroll-mt-20 bg-ink text-white">
+    <section id="contact" className="scroll-mt-20 bg-cobalt text-white">
       <div className="mx-auto max-w-[1240px] px-5 py-20 sm:px-8 sm:py-28">
         <h2 className="max-w-[16ch] text-[2.4rem] leading-[1.05] font-semibold tracking-[-0.03em] sm:text-[4rem]">
           Расскажите про ваш бизнес
@@ -107,13 +107,20 @@ export function Contact() {
         </p>
         <div className="mt-10 flex flex-wrap gap-3">
           <a
+            href="/brief/"
+            className="rounded-full bg-white px-6 py-3.5 font-semibold text-ink transition-colors hover:bg-sun"
+          >
+            Заполнить бриф
+          </a>
+          <a
             href={whatsappLink()}
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-full bg-accent px-6 py-3.5 font-medium text-white transition-colors hover:bg-white hover:text-ink"
+            className="rounded-full bg-sun px-6 py-3.5 font-semibold text-ink transition-colors hover:bg-white"
           >
             WhatsApp
           </a>
+          {site.telegram !== "username" && (
           <a
             href={telegramLink()}
             target="_blank"
@@ -122,15 +129,18 @@ export function Contact() {
           >
             Telegram
           </a>
+          )}
+          {!site.email.endsWith("example.com") && (
           <a
             href={`mailto:${site.email}`}
             className="rounded-full border border-white/25 px-6 py-3.5 font-medium transition-colors hover:border-white"
           >
             {site.email}
           </a>
+          )}
         </div>
       </div>
-      <div className="mx-auto flex max-w-[1240px] flex-wrap justify-between gap-2 border-t border-white/10 px-5 py-6 text-sm text-white/50 sm:px-8">
+      <div className="mx-auto flex max-w-[1240px] flex-wrap justify-between gap-2 border-t border-white/15 px-5 py-6 text-sm text-white/60 sm:px-8">
         <span>
           {site.name}, {new Date().getFullYear()}
         </span>
