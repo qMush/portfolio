@@ -70,7 +70,7 @@ export default function Works() {
                 height={1688}
                 loading="lazy"
                 decoding="async"
-                className="absolute right-4 bottom-4 w-[24%] rounded-[1.1rem] border-4 border-ink shadow-[0_18px_40px_-16px_rgba(0,0,0,0.55)] sm:right-8 sm:bottom-8 sm:rounded-[1.6rem] sm:border-[6px]"
+                className="absolute right-4 bottom-4 w-[24%] rounded-[1.1rem] border-4 border-night shadow-[0_18px_40px_-16px_rgba(0,0,0,0.55)] sm:right-8 sm:bottom-8 sm:rounded-[1.6rem] sm:border-[6px]"
               />
             </a>
           </article>

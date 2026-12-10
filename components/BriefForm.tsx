@@ -63,7 +63,7 @@ function Group({ n, title, children }: { n: number; title: string; children: Rea
   return (
     <section className="grid gap-6 border-t border-ink pt-8 lg:grid-cols-12">
       <div className="lg:col-span-4">
-        <span className="text-4xl font-semibold tracking-[-0.04em] text-cobalt tabular-nums">{n}</span>
+        <span className="text-4xl font-semibold tracking-[-0.04em] text-sun tabular-nums">{n}</span>
         <h2 className="mt-2 text-xl font-semibold">{title}</h2>
       </div>
       <div className="space-y-7 lg:col-span-8">{children}</div>
@@ -204,7 +204,7 @@ export default function BriefForm() {
         </div>
 
         {status.kind === "error" && (
-          <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-red-700">
+          <p role="alert" className="rounded-xl bg-red-500/10 px-4 py-3 text-red-300">
             {status.text.replace(/\.$/, "")}.{" "}
             <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="underline">
               Написать в WhatsApp

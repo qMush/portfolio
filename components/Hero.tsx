@@ -28,7 +28,7 @@ export default function Hero() {
             href={whatsappLink()}
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-full bg-white px-4 py-2 font-medium text-ink transition-colors hover:bg-sun"
+            className="rounded-full bg-white px-4 py-2 font-medium text-night transition-colors hover:bg-sun"
           >
             Написать
           </a>
@@ -41,15 +41,15 @@ export default function Hero() {
         </h1>
         <div className="lg:col-span-4 lg:pb-3">
           <p className="max-w-[40ch] text-lg leading-relaxed text-white/80">
-            Я {site.person}, делаю сайты для малого бизнеса по всему Казахстану. Удобные с телефона,
-            быстрые, заявки сразу в WhatsApp.
+            Ваши клиенты ищут вас с телефона. Я делаю сайт, после которого они пишут вам, а не
+            конкурентам: понятный, быстрый, с заявками прямо в WhatsApp.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
             <a
               href={whatsappLink()}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-full bg-sun px-6 py-3.5 font-semibold text-ink transition-colors hover:bg-white"
+              className="rounded-full bg-sun px-6 py-3.5 font-semibold text-night transition-colors hover:bg-white"
             >
               Написать в WhatsApp
             </a>

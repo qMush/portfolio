@@ -15,13 +15,24 @@ export function Services() {
                   <li key={i}>{i}</li>
                 ))}
               </ul>
-              <p className="mt-6 font-medium">{s.price}</p>
+              <p className="mt-6 flex items-baseline gap-3">
+                <span className="text-xl font-semibold">{s.price}</span>
+                {s.oldPrice && <s className="text-muted">{s.oldPrice}</s>}
+              </p>
             </div>
           ))}
         </div>
-        <p className="mt-6 max-w-[60ch] text-muted">
-          В любой вариант входят адаптация под телефон, подключение домена и помощь с запуском.
-        </p>
+        <div className="mt-8 max-w-[64ch] space-y-2 text-muted">
+          <p>
+            <span className="font-medium text-sun">Первым трём клиентам цена ниже</span> в обмен на
+            честный отзыв о работе.
+          </p>
+          <p>
+            В любой вариант входят адаптация под телефон, подключение домена и помощь с запуском.
+            Поддержка после запуска: 10 000 ₸ в месяц. Домен (.kz, около 3–5 тысяч ₸ в год)
+            оформляется на вас.
+          </p>
+        </div>
       </div>
     </section>
   );
@@ -54,7 +65,7 @@ export function Process() {
         <ol className="mt-10 grid gap-8 sm:mt-14 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map((s, i) => (
             <li key={s.title}>
-              <span className="text-5xl font-semibold tracking-[-0.04em] text-cobalt tabular-nums">
+              <span className="text-5xl font-semibold tracking-[-0.04em] text-sun tabular-nums">
                 {i + 1}
               </span>
               <h3 className="mt-4 text-lg font-semibold">{s.title}</h3>
@@ -108,7 +119,7 @@ export function Contact() {
         <div className="mt-10 flex flex-wrap gap-3">
           <a
             href="/brief/"
-            className="rounded-full bg-white px-6 py-3.5 font-semibold text-ink transition-colors hover:bg-sun"
+            className="rounded-full bg-white px-6 py-3.5 font-semibold text-night transition-colors hover:bg-sun"
           >
             Заполнить бриф
           </a>
@@ -116,11 +127,11 @@ export function Contact() {
             href={whatsappLink()}
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-full bg-sun px-6 py-3.5 font-semibold text-ink transition-colors hover:bg-white"
+            className="rounded-full bg-sun px-6 py-3.5 font-semibold text-night transition-colors hover:bg-white"
           >
             WhatsApp
           </a>
-          {site.telegram !== "username" && (
+          {site.telegram && (
           <a
             href={telegramLink()}
             target="_blank"
@@ -130,7 +141,7 @@ export function Contact() {
             Telegram
           </a>
           )}
-          {!site.email.endsWith("example.com") && (
+          {site.email && (
           <a
             href={`mailto:${site.email}`}
             className="rounded-full border border-white/25 px-6 py-3.5 font-medium transition-colors hover:border-white"

@@ -7,10 +7,10 @@ export const site = {
   area: "по всему Казахстану, онлайн",
   url: "https://egor-web.vercel.app",
 
-  // ⚠️ ЗАМЕНИ на свои контакты
+  // Контакты
   whatsapp: "77082100607", // номер в международном формате: 8 708… → 7708…, без «+» и пробелов
-  telegram: "username", // ник без @
-  email: "hello@example.com",
+  telegram: "", // ник без @, пусто — кнопка Telegram не показывается
+  email: "korolegor8@gmail.com",
 };
 
 export const whatsappLink = (text = "Здравствуйте! Хочу сайт для своего бизнеса.") =>
@@ -110,7 +110,8 @@ export type Service = {
   name: string;
   for: string;
   includes: string[];
-  price: string; // заполним, когда сделаем прайс
+  price: string; // цена сейчас (для первых клиентов)
+  oldPrice?: string; // обычная цена, показывается зачёркнутой
 };
 
 export const services: Service[] = [
@@ -122,7 +123,8 @@ export const services: Service[] = [
       "Удобно смотреть с телефона",
       "Заявки в WhatsApp или Telegram",
     ],
-    price: "Цена по запросу",
+    price: "от 60 000 ₸",
+    oldPrice: "90 000 ₸",
   },
   {
     name: "Сайт бизнеса",
@@ -132,7 +134,8 @@ export const services: Service[] = [
       "Онлайн-запись или калькулятор",
       "Карта, отзывы, ссылки на соцсети",
     ],
-    price: "Цена по запросу",
+    price: "от 120 000 ₸",
+    oldPrice: "180 000 ₸",
   },
   {
     name: "Обновление сайта",
@@ -142,6 +145,7 @@ export const services: Service[] = [
       "Ускорение загрузки",
       "Исправление мобильной версии",
     ],
-    price: "Цена по запросу",
+    price: "от 50 000 ₸",
+    oldPrice: "70 000 ₸",
   },
 ];
