@@ -7,30 +7,44 @@ import { Assemble } from "@/components/Reveal";
 
 /* ───────────── Цены ───────────── */
 
-/** «от 60 000 ₸» → отсчёт от 0 до 60 000, когда блок появился на экране */
-function CountPrice({ value, start }: { value: string; start: boolean }) {
+/** «от 60 000 ₸» → отсчёт от 0 до 60 000, когда эта цена появилась на экране */
+function CountPrice({ value }: { value: string }) {
   const target = Number(value.replace(/\D/g, ""));
+  const ref = useRef<HTMLSpanElement>(null);
   const [n, setN] = useState(0);
 
   useEffect(() => {
-    if (!start) return;
+    const el = ref.current;
+    if (!el) return;
     if (prefersReducedMotion()) {
       setN(target);
       return;
     }
     let raf = 0;
-    const t0 = performance.now();
-    const tick = (now: number) => {
-      const k = Math.min(1, (now - t0) / 1400);
-      setN(Math.round((target * (1 - Math.pow(1 - k, 4))) / 1000) * 1000);
-      if (k < 1) raf = requestAnimationFrame(tick);
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        const t0 = performance.now();
+        const tick = (now: number) => {
+          const k = Math.min(1, (now - t0) / 1400);
+          setN(Math.round((target * (1 - Math.pow(1 - k, 4))) / 1000) * 1000);
+          if (k < 1) raf = requestAnimationFrame(tick);
+        };
+        raf = requestAnimationFrame(tick);
+      },
+      // цена считается, когда сама строка с ценой поднялась над нижней пятой частью экрана
+      { rootMargin: "0px 0px -20% 0px" },
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(raf);
     };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [start, target]);
+  }, [target]);
 
   return (
-    <span className="tabular-nums">
+    <span ref={ref} className="tabular-nums">
       <span className="sr-only">{value}</span>
       <span aria-hidden="true">
         от {n.toLocaleString("ru-RU")}&nbsp;₸
@@ -40,19 +54,8 @@ function CountPrice({ value, start }: { value: string; start: boolean }) {
 }
 
 export function Prices() {
-  const ref = useRef<HTMLElement>(null);
-  const [seen, setSeen] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(([e]) => e.isIntersecting && setSeen(true), { threshold: 0.35 });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
   return (
-    <section id="prices" ref={ref} className="relative scroll-mt-20">
+    <section id="prices" className="relative scroll-mt-20">
       <div className="mx-auto max-w-[1440px] px-5 py-28 sm:px-8 sm:py-40 lg:px-12">
         <Assemble as="h2" className="section-title" parts={[{ text: "Цены" }]} />
         <div className="prices mt-14 sm:mt-20" data-reveal="cols">
@@ -63,7 +66,7 @@ export function Prices() {
                 <h3 className="font-display text-3xl font-bold tracking-[-0.03em] sm:text-4xl">{s.name}</h3>
                 <p className="price-for mt-3 text-lg leading-snug text-ink/60">{s.for}</p>
                 <p className="mt-8 font-display text-[2.4rem] leading-none font-extrabold tracking-[-0.04em] sm:text-[3rem]">
-                  <CountPrice value={s.price} start={seen} />
+                  <CountPrice value={s.price} />
                 </p>
                 {s.oldPrice && <s className="mt-2 block text-lg text-ink/40">{s.oldPrice}</s>}
                 <ul className="price-includes">
