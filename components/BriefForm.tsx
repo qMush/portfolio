@@ -134,7 +134,7 @@ export default function BriefForm() {
     return (
       <div className="rounded-3xl border border-line bg-card p-8 sm:p-12">
         <p className="text-5xl">🙌</p>
-        <h2 className="mt-5 text-3xl font-semibold tracking-[-0.02em] sm:text-4xl">Спасибо, бриф у меня</h2>
+        <h2 className="mt-5 text-3xl font-semibold tracking-[-0.02em] sm:text-4xl">Спасибо, анкета у меня</h2>
         <p className="mt-4 max-w-[52ch] text-lg leading-relaxed text-muted">
           Посмотрю ответы и напишу вам в течение дня: предложу, каким может быть сайт, сколько это
           стоит и когда будет готово.
@@ -234,7 +234,7 @@ export default function BriefForm() {
             disabled={status.kind === "sending"}
             className="rounded-full bg-cobalt px-7 py-4 text-lg font-semibold text-night transition-colors hover:bg-cobalt-deep disabled:cursor-wait disabled:opacity-60"
           >
-            {status.kind === "sending" ? "Отправляю…" : "Отправить бриф"}
+            {status.kind === "sending" ? "Отправляю…" : "Отправить анкету"}
           </button>
           <p className="text-sm text-muted">Обязательные поля отмечены *. Остальное по желанию.</p>
         </div>

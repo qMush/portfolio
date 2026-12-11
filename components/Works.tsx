@@ -1,68 +1,106 @@
-import { works } from "@/lib/site";
+"use client";
 
-export default function Works() {
+import { useCallback, useEffect, useRef, useState } from "react";
+import Phone from "@/components/Phone";
+import { works, type Work } from "@/lib/site";
+import { pinProgress, useScrollVar } from "@/lib/scroll";
+import { Assemble } from "@/components/Reveal";
+
+/** Светлая подложка → тёмный текст, тёмная → светлый */
+function inkFor(hex: string) {
+  const n = parseInt(hex.slice(1), 16);
+  const [r, g, b] = [n >> 16, (n >> 8) & 255, n & 255];
+  return 0.299 * r + 0.587 * g + 0.114 * b > 150 ? "#07080d" : "#eef0f6";
+}
+
+function Panel({ w, i }: { w: Work; i: number }) {
+  const ink = inkFor(w.accent);
   return (
-    <section id="works" className="scroll-mt-20">
-      <div className="mx-auto max-w-[1320px] px-5 pt-24 sm:px-8 sm:pt-36">
-        <h2 className="text-[2.75rem] leading-none font-semibold tracking-[-0.04em] sm:text-[5rem]">Работы</h2>
-        <p className="mt-5 text-xl text-muted">Пять живых демо-сайтов. Откройте любой с телефона.</p>
+    <article
+      className="work-panel"
+      data-reveal="panel"
+      style={{ background: w.accent, color: ink, ["--i" as string]: i }}
+      aria-label={`${w.kind}: ${w.name}`}
+    >
+      <div className="work-name">
+        <p className="text-lg font-medium opacity-60 sm:text-xl">{w.kind}</p>
+        <h3 className="mt-2 font-display text-[15vw] leading-[0.95] font-extrabold tracking-[-0.055em] lg:text-[min(8.5vw,8rem)]">
+          {w.name}
+        </h3>
+        <a
+          href={w.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="work-link mt-8 inline-flex items-center gap-3 text-lg font-semibold"
+          style={{ ["--ink" as string]: ink }}
+        >
+          Открыть сайт <span aria-hidden="true">↗</span>
+        </a>
       </div>
 
-      <div className="mx-auto max-w-[1320px] px-5 sm:px-8">
-        {works.map((w, i) => (
-          <article
-            key={w.slug}
-            id={w.slug}
-            className="grid scroll-mt-20 gap-8 border-b border-line py-14 last:border-b-0 sm:py-20 lg:grid-cols-12 lg:items-center lg:gap-12"
-          >
-            <div className="lg:col-span-4">
-              <p className="font-mono text-sm text-cobalt tabular-nums">
-                {String(i + 1).padStart(2, "0")} — {w.kind}
-              </p>
-              <h3 className="mt-3 text-[2.4rem] leading-none font-semibold tracking-[-0.03em]">{w.name}</h3>
-              <p className="mt-5 max-w-[38ch] text-lg leading-relaxed text-muted">{w.summary}</p>
-              <a
-                href={w.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-8 inline-flex rounded-full border border-white/15 px-6 py-3.5 text-lg font-medium transition-colors hover:border-cobalt hover:text-cobalt"
-              >
-                Открыть сайт ↗
-              </a>
-            </div>
+      <div className="work-shots">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={`/works/${w.slug}-desktop.webp`}
+          alt={`Сайт «${w.name}» на компьютере`}
+          width={1440}
+          height={900}
+          loading="lazy"
+          decoding="async"
+          className="work-desktop"
+        />
+        <div className="work-phone">
+          <Phone slug={w.slug} name={w.name} />
+        </div>
+      </div>
+    </article>
+  );
+}
 
-            {/* Пастельная подложка цвета самого сайта — вместо белого */}
-            <a
-              href={w.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`Открыть сайт «${w.name}»`}
-              className="group relative block rounded-3xl p-4 pb-10 sm:p-8 sm:pb-16 lg:col-span-8"
-              style={{ background: w.accent }}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={`/works/${w.slug}-desktop.webp`}
-                alt={`Сайт «${w.name}» на компьютере`}
-                width={1440}
-                height={900}
-                loading="lazy"
-                decoding="async"
-                className="w-[88%] rounded-lg border border-black/10 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.5)] transition-transform duration-300 group-hover:-translate-y-1 motion-reduce:transition-none"
-              />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={`/works/${w.slug}-phone.webp`}
-                alt={`Сайт «${w.name}» на телефоне`}
-                width={780}
-                height={1688}
-                loading="lazy"
-                decoding="async"
-                className="absolute right-4 bottom-4 w-[24%] rounded-[1.1rem] border-4 border-night shadow-[0_18px_40px_-16px_rgba(0,0,0,0.55)] sm:right-8 sm:bottom-8 sm:rounded-[1.6rem] sm:border-[6px]"
-              />
-            </a>
-          </article>
-        ))}
+/**
+ * Работы: на ПК секция закрепляется, и пять панелей едут вбок, пока скроллишь вниз.
+ * На телефоне — обычный вертикальный список.
+ */
+export default function Works() {
+  const ref = useRef<HTMLElement>(null);
+  const [index, setIndex] = useState(0);
+  const onChange = useCallback((p: number) => setIndex(Math.min(works.length - 1, Math.round(p * (works.length - 1)))), []);
+  useScrollVar(ref, pinProgress, onChange);
+
+  // Пока блок на экране — подсказываем браузеру вынести ленту в отдельный слой (will-change), потом убираем
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => el.classList.toggle("is-live", e.isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  return (
+    <section
+      id="works"
+      ref={ref}
+      className="works relative"
+      style={{ ["--n" as string]: works.length }}
+      aria-label="Работы"
+    >
+      <div className="works-stage">
+        <div aria-hidden="true" className="works-hud">
+          <span className="font-display text-2xl font-bold tracking-[-0.03em]">Работы</span>
+          <span className="font-display text-2xl font-bold tabular-nums">
+            {index + 1}
+            <span className="opacity-40">/{works.length}</span>
+          </span>
+        </div>
+        <Assemble as="h2" className="works-heading block font-display font-extrabold tracking-[-0.05em]" parts={[{ text: "Работы" }]} />
+        <div className="works-track">
+          {works.map((w, i) => (
+            <Panel key={w.slug} w={w} i={i} />
+          ))}
+        </div>
+        <div aria-hidden="true" className="works-progress">
+          <i />
+        </div>
       </div>
     </section>
   );

@@ -1,51 +1,136 @@
-import { services, site, whatsappLink, telegramLink } from "@/lib/site";
+"use client";
 
-const h2 = "text-[2.75rem] leading-none font-semibold tracking-[-0.04em] sm:text-[5rem]";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { services, site, telegramLink, whatsappLink } from "@/lib/site";
+import { pinProgress, prefersReducedMotion, useScrollVar, viewProgress } from "@/lib/scroll";
+import { Assemble } from "@/components/Reveal";
 
-export function Services() {
+/* ───────────── Цены ───────────── */
+
+/** «от 60 000 ₸» → отсчёт от 0 до 60 000, когда блок появился на экране */
+function CountPrice({ value, start }: { value: string; start: boolean }) {
+  const target = Number(value.replace(/\D/g, ""));
+  const [n, setN] = useState(0);
+
+  useEffect(() => {
+    if (!start) return;
+    if (prefersReducedMotion()) {
+      setN(target);
+      return;
+    }
+    let raf = 0;
+    const t0 = performance.now();
+    const tick = (now: number) => {
+      const k = Math.min(1, (now - t0) / 1400);
+      setN(Math.round((target * (1 - Math.pow(1 - k, 4))) / 1000) * 1000);
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [start, target]);
+
   return (
-    <section id="services" className="scroll-mt-20 border-t border-line">
-      <div className="mx-auto max-w-[1320px] px-5 py-24 sm:px-8 sm:py-36">
-        <h2 className={h2}>Цены</h2>
-        <div className="mt-14 grid gap-4 md:grid-cols-3">
-          {services.map((s) => (
-            <div key={s.name} className="flex flex-col rounded-3xl border border-line bg-card p-7 sm:p-9">
-              <h3 className="text-2xl font-semibold">{s.name}</h3>
-              <p className="mt-3 text-lg leading-relaxed text-muted">{s.for}</p>
-              <p className="mt-auto flex items-baseline gap-3 pt-10">
-                <span className="text-4xl font-semibold tracking-[-0.03em]">{s.price}</span>
-                {s.oldPrice && <s className="text-lg text-muted">{s.oldPrice}</s>}
-              </p>
-            </div>
+    <span className="tabular-nums">
+      <span className="sr-only">{value}</span>
+      <span aria-hidden="true">
+        от {n.toLocaleString("ru-RU")}&nbsp;₸
+      </span>
+    </span>
+  );
+}
+
+export function Prices() {
+  const ref = useRef<HTMLElement>(null);
+  const [seen, setSeen] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setSeen(true), { threshold: 0.35 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  return (
+    <section id="prices" ref={ref} className="relative scroll-mt-20">
+      <div className="mx-auto max-w-[1440px] px-5 py-28 sm:px-8 sm:py-40 lg:px-12">
+        <Assemble as="h2" className="section-title" parts={[{ text: "Цены" }]} />
+        <div className="prices mt-14 sm:mt-20" data-reveal="cols">
+          {services.map((s, i) => (
+            <article key={s.name} className="price-col" style={{ ["--i" as string]: i }}>
+              <span className="price-num font-display">0{i + 1}</span>
+              <div className="mt-auto">
+                <h3 className="font-display text-3xl font-bold tracking-[-0.03em] sm:text-4xl">{s.name}</h3>
+                <p className="price-for mt-3 text-lg leading-snug text-ink/60">{s.for}</p>
+                <p className="mt-8 font-display text-[2.4rem] leading-none font-extrabold tracking-[-0.04em] sm:text-[3rem]">
+                  <CountPrice value={s.price} start={seen} />
+                </p>
+                {s.oldPrice && <s className="mt-2 block text-lg text-ink/40">{s.oldPrice}</s>}
+                <ul className="price-includes">
+                  {s.includes.map((x) => (
+                    <li key={x}>{x}</li>
+                  ))}
+                </ul>
+              </div>
+            </article>
           ))}
         </div>
-        <p className="mt-8 max-w-[56ch] text-lg leading-relaxed text-muted">
-          <span className="text-cobalt">Первым трём клиентам цена ниже</span> в обмен на честный отзыв.
-          Мобильная версия, домен и запуск входят в цену.
+        <p className="mt-8 text-lg text-ink/60">
+          <span className="text-cobalt">Первым трём клиентам — цена ниже</span> в обмен на отзыв. Домен оплачивается
+          отдельно, поддержка — 10&nbsp;000&nbsp;₸/мес.
         </p>
       </div>
     </section>
   );
 }
 
+/* ───────────── Как работаю ───────────── */
+
 const steps = [
-  { title: "Бриф", text: "Пара минут на вопросы о бизнесе." },
+  { title: "Анкета", text: "Пара минут на вопросы о вашем бизнесе." },
   { title: "План и цена", text: "Разделы, срок и точная стоимость." },
-  { title: "Сайт по ссылке", text: "Смотрите с телефона и правите." },
-  { title: "Запуск", text: "Домен, заявки, всё работает." },
+  { title: "Сайт по ссылке", text: "Смотрите с телефона и вносите правки." },
+  { title: "Запуск", text: "Домен, заявки — всё работает." },
 ];
 
+/**
+ * Как работаю: на ПК блок закреплён, слева огромная цифра этапа меняется при скролле,
+ * справа этапы проявляются по очереди, синяя линия прорисовывается.
+ */
 export function Process() {
+  const ref = useRef<HTMLElement>(null);
+  const [step, setStep] = useState(0);
+  const onChange = useCallback((p: number) => setStep(Math.min(steps.length - 1, Math.floor(p * steps.length * 0.999))), []);
+  useScrollVar(
+    ref,
+    (el) => (window.matchMedia("(min-width: 1024px)").matches ? pinProgress(el) : viewProgress(el, 0.7, -0.6)),
+    onChange,
+  );
+
   return (
-    <section className="border-t border-line">
-      <div className="mx-auto max-w-[1320px] px-5 py-24 sm:px-8 sm:py-36">
-        <h2 className={h2}>Как работаем</h2>
-        <ol className="mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+    <section id="process" ref={ref} className="process relative scroll-mt-20" style={{ ["--n" as string]: steps.length }}>
+      <div className="process-stage mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+        <div className="process-left">
+          <Assemble as="h2" className="section-title" parts={[{ text: "Как работаю" }]} />
+          <div aria-hidden="true" className="process-digit font-display">
+            <span className="process-digits" style={{ transform: `translateY(${(-step * 100) / steps.length}%)` }}>
+              {steps.map((_, i) => (
+                <span key={i}>{i + 1}</span>
+              ))}
+            </span>
+          </div>
+        </div>
+        <ol className="process-list">
+          <span aria-hidden="true" className="process-line">
+            <i />
+          </span>
           {steps.map((s, i) => (
-            <li key={s.title} className="border-t border-white/20 pt-6">
-              <span className="font-mono text-sm text-cobalt tabular-nums">0{i + 1}</span>
-              <h3 className="mt-4 text-2xl font-semibold">{s.title}</h3>
-              <p className="mt-2 text-lg text-muted">{s.text}</p>
+            <li key={s.title} className={`process-step ${i <= step ? "is-on" : ""}`}>
+              <span className="text-lg font-semibold text-cobalt tabular-nums lg:hidden">0{i + 1}</span>
+              <h3 className="font-display text-[clamp(2rem,3.6vw,3.4rem)] leading-none font-extrabold tracking-[-0.04em]">
+                {s.title}
+              </h3>
+              <p className="mt-3 text-lg text-ink/60 sm:text-xl">{s.text}</p>
             </li>
           ))}
         </ol>
@@ -54,59 +139,77 @@ export function Process() {
   );
 }
 
-export function Contact() {
+/* ───────────── Финал ───────────── */
+
+/** Кнопка слегка тянется к курсору (только мышь; на телефоне и при «меньше анимации» — обычная) */
+function Magnetic({ children, className, ...rest }: React.AnchorHTMLAttributes<HTMLAnchorElement>) {
+  const ref = useRef<HTMLAnchorElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || prefersReducedMotion() || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    const zone = el.parentElement ?? el;
+    const move = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect();
+      const dx = e.clientX - (r.left + r.width / 2);
+      const dy = e.clientY - (r.top + r.height / 2);
+      const near = Math.hypot(dx, dy) < r.width;
+      el.style.transform = near ? `translate3d(${dx * 0.25}px, ${dy * 0.35}px, 0)` : "";
+    };
+    const leave = () => {
+      el.style.transform = "";
+    };
+    zone.addEventListener("pointermove", move);
+    zone.addEventListener("pointerleave", leave);
+    return () => {
+      zone.removeEventListener("pointermove", move);
+      zone.removeEventListener("pointerleave", leave);
+    };
+  }, []);
+
   return (
-    <section id="contact" className="relative scroll-mt-20 overflow-hidden border-t border-line">
-      {/* мягкое неоновое свечение */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-1/2 left-1/2 h-[80vmax] w-[80vmax] -translate-x-1/2 rounded-full bg-cobalt/15 blur-[140px]"
-      />
-      <div className="relative mx-auto max-w-[1320px] px-5 py-28 sm:px-8 sm:py-40">
-        <h2 className="max-w-[14ch] text-[3rem] leading-[0.95] font-semibold tracking-[-0.045em] sm:text-[6rem]">
-          Ваш сайт <span className="text-cobalt">следующий</span>
+    <a ref={ref} className={`magnetic ${className ?? ""}`} {...rest}>
+      {children}
+    </a>
+  );
+}
+
+/** Финал: «Ваш сайт следующий» заливается синим слева направо по мере скролла */
+export function Contact() {
+  const ref = useRef<HTMLElement>(null);
+  useScrollVar(ref, (el) => viewProgress(el, 0.85, 0.05));
+
+  return (
+    <section id="contact" ref={ref} className="final relative overflow-hidden">
+      <div className="mx-auto flex min-h-[75svh] max-w-[1440px] flex-col justify-center px-5 py-24 sm:px-8 lg:min-h-[100svh] lg:px-12">
+        <h2 className="final-title font-display font-extrabold">
+          <span>Ваш сайт</span>
+          <span>следующий</span>
         </h2>
-        <p className="mt-8 max-w-[44ch] text-xl leading-relaxed text-muted">
-          Работаю сам, без менеджеров: вы общаетесь напрямую со мной. Отвечаю в течение дня.
-        </p>
-        <div className="mt-12 flex flex-wrap gap-3">
-          <a
-            href="/brief/"
-            className="rounded-full bg-cobalt px-8 py-4 text-lg font-semibold text-night transition-colors hover:bg-cobalt-deep"
-          >
-            Заполнить бриф
-          </a>
-          <a
-            href={whatsappLink()}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="rounded-full border border-white/20 px-8 py-4 text-lg font-medium transition-colors hover:border-white"
-          >
+        <div className="final-actions mt-12 flex flex-wrap gap-4 p-4 -m-4 sm:mt-16">
+          <Magnetic href="/brief/" className="btn-primary btn-primary--xl">
+            Заполнить анкету
+          </Magnetic>
+          <Magnetic href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="btn-ghost btn-ghost--xl">
             WhatsApp
-          </a>
+          </Magnetic>
           {site.telegram && (
-            <a
-              href={telegramLink()}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-full border border-white/20 px-8 py-4 text-lg font-medium transition-colors hover:border-white"
-            >
+            <Magnetic href={telegramLink()} target="_blank" rel="noopener noreferrer" className="btn-ghost btn-ghost--xl">
               Telegram
-            </a>
+            </Magnetic>
           )}
         </div>
-        {site.email && (
-          <a href={`mailto:${site.email}`} className="mt-8 inline-block text-lg text-muted hover:text-white">
-            {site.email}
-          </a>
-        )}
       </div>
-      <div className="relative mx-auto flex max-w-[1320px] flex-wrap justify-between gap-2 border-t border-line px-5 py-6 text-sm text-muted sm:px-8">
+      <footer className="mx-auto flex max-w-[1440px] flex-wrap justify-between gap-3 border-t border-white/10 px-5 py-7 text-base text-ink/50 sm:px-8 lg:px-12">
         <span>
           {site.name}, {new Date().getFullYear()}
         </span>
-        <span>Сайты для бизнеса по всему Казахстану</span>
-      </div>
+        {site.email && (
+          <a href={`mailto:${site.email}`} className="hover:text-ink">
+            {site.email}
+          </a>
+        )}
+      </footer>
     </section>
   );
 }
